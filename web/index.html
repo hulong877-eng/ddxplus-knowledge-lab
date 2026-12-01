@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DDXPlus 疾病诊断工作台 · 知识表达实验</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo">K</span> DDXPlus 诊断工作台 <small>知识表达实验 · 贝叶斯网络 × 决策树</small></div>
+    <div class="topstats"><span>4,000 训练病例</span><span>1,000 测试病例</span><span>5 类疾病</span></div>
+  </header>
+
+  <main class="shell">
+    <section class="intro">
+      <div>
+        <div class="eyebrow">Knowledge Representation / Interactive Demo</div>
+        <h1>同一份病例，两种知识表示，两种解释。</h1>
+        <p>左侧选择症状与风险因素，右侧实时给出贝叶斯后验和决策树路径。点击“不知道”模拟尚未问诊，观察概率如何变化。</p>
+      </div>
+      <div class="case-strip" id="caseStrip"></div>
+    </section>
+
+    <div class="layout">
+      <aside class="panel input-panel">
+        <div class="panel-head">
+          <h2>病例输入</h2>
+          <button class="ghost" id="reset">清空</button>
+        </div>
+        <div class="demo-row">
+          <label>年龄
+            <select id="age">
+              <option>未成年</option><option>18–39</option>
+              <option selected>40–64</option><option>65+</option>
+            </select>
+          </label>
+          <label>性别
+            <select id="sex"><option selected>男</option><option>女</option></select>
+          </label>
+        </div>
+        <div class="case-info" id="caseInfo"></div>
+        <div id="evidenceList"></div>
+      </aside>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>贝叶斯网络后验</h2><span class="badge">变量消元 · 精确推理</span>
+        </div>
+        <div class="verdict">
+          <span class="muted">最可能</span>
+          <span class="who" id="bnTop">—</span>
+          <span class="conf" id="bnConf"></span>
+        </div>
+        <div id="bars"></div>
+        <p class="hint" id="zline"></p>
+        <div class="formula">
+          <code>P(D | e) = P(D) · ∏ P(eᵢ | D) / Z</code><br>
+          未观测的特征不出现在乘积里，等价于对它的所有取值求和消元。
+        </div>
+      </section>
+
+      <section class="panel tree-panel">
+        <div class="panel-head">
+          <h2>决策树判定路径</h2><span class="badge">ID3 · 信息增益</span>
+        </div>
+        <div class="verdict">
+          <span class="muted">预测</span>
+          <span class="who" id="treeTop">—</span>
+          <span class="conf" id="treeConf"></span>
+        </div>
+        <ol class="path" id="treePath"></ol>
+        <p class="muted" id="treeNote"></p>
+        <div class="dist" id="treeDist"></div>
+      </section>
+
+      <section class="panel span2">
+        <div class="panel-head">
+          <h2>模型学到的 IF–THEN 规则</h2>
+          <span class="muted" id="ruleCount"></span>
+        </div>
+        <div style="max-height: 236px; overflow: auto">
+          <table class="rule-table">
+            <thead><tr><th>规则</th><th>结论</th><th>覆盖</th><th>置信度</th></tr></thead>
+            <tbody id="ruleBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <footer>仅用于课程教学，不构成医疗建议或临床决策依据。数据：DDXPlus（Tchango et al., NeurIPS 2022）。</footer>
+  </main>
+
+  <script src="model.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
